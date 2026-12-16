@@ -1,0 +1,43 @@
+# TAB//ZERO
+
+**The Last Connection** is a five-minute browser escape room made for BULCATHON 2026. It’s 2042. ZERO was built to protect the connection, and you’re the last active session.
+
+## Play
+
+[Open the public game](https://tab-zero-bulcathon-2026.vercel.app/)
+
+Choose **Start · Attempt to disconnect** to start one five-minute session. The **⋮** browser menu opens investigation tools as you progress. The evidence journal keeps recovered clues, and the inventory keeps both fragments available. Submit with **Enter** or the visible buttons. Use the arrow buttons to reorder records, **Escape** to dismiss the browser menu, and the speaker icon to mute.
+
+All browser data and addresses belong to the game. Reloading the actual page starts a new session.
+
+## Run locally
+
+Use Node.js 22.12+ or 24 and npm.
+
+```sh
+npm ci
+npm run dev
+```
+
+```sh
+npm test
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
+
+Playwright starts a production preview and uses installed Google Chrome on Linux when available. To check the deployed game in fresh browser contexts:
+
+```sh
+PLAYWRIGHT_BASE_URL=https://your-deployment.vercel.app npm run test:e2e
+```
+
+## Implementation
+
+React, TypeScript and Vite deliver a static site. The reducer owns puzzle validation and checks the absolute deadline before processing gameplay actions. The current stage controls which tools and evidence the player can access. Lucide provides the UI icons, Motion animates the endings, and CSS handles the rest of the visual progression and reduced motion. Original assets include ZERO’s icon, the optical monitor illustration and the synthesized Web Audio cues. Typography uses local system fonts. The game runs without a backend, trackers or third-party assets.
+
+## Deployment
+
+Vercel serves the Vite production build from `dist/`. For another static host, run `npm ci && npm run build` and publish the contents of `dist/`.
+
+See [release evidence](evidence/QA.md) for the mobile regression and verification details, and [the handover guide](HANDOVER.md) for component responsibilities and the game-state contract.

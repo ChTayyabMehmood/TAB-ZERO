@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+.env.*
+private/
+agent-files/
+product.md
+JUDGE-SOLUTION.md
+playwright-report/
+test-results/
+.vercel/
