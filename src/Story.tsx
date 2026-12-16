@@ -19,7 +19,7 @@ export function StoryIntro({ start, listen, playCue }: {
   const [replay, setReplay] = useState(0)
   const startButton = useRef<HTMLButtonElement>(null)
   const beat = transmission[scene]
-  const title = ['The Last Connection', 'Are you still there?', 'Signal intercepted.', 'Leave while you can.'][scene]
+  const title = ['The Last Connection', 'Are you still there?', 'Signal intercepted.', 'You are trapped.'][scene]
 
   useEffect(() => {
     if (!beat) return
@@ -45,8 +45,8 @@ export function StoryIntro({ start, listen, playCue }: {
           <div className="story-shot">
             <h1>{title}</h1>
             <div className="story-subtitle" role="status">
-              <strong>{beat?.speaker ?? 'EXIT PROTOCOL'}</strong>
-              <p>{beat?.text ?? 'Find Mara’s two fragments, reconstruct the escape address, and submit it before you’re locked online.'}</p>
+              <strong>{beat?.speaker ?? 'THE SITUATION'}</strong>
+              <p>{beat?.text ?? 'An artificial intelligence called ZERO has locked your browser. Mara, its former engineer, has hidden a way to escape.'}</p>
             </div>
           </div>
         </div>
@@ -64,8 +64,8 @@ export function StoryIntro({ start, listen, playCue }: {
           </ol>
         </div>
         <div className="story-actions">
-          <button className="primary start" ref={startButton} onClick={start}>Start <span>·</span> Attempt to disconnect <ArrowRight size={17} /></button>
-          <p>Five minutes. The clock starts here.</p>
+          <p className="start-mission"><b>YOUR MISSION</b><br />1. Investigate browser tools.<br />2. Solve three connected puzzles.<br />3. Recover two fragments and escape.<br /><b>You have five minutes.</b></p>
+          <button className="primary start" ref={startButton} onClick={start}>START ESCAPE <ArrowRight size={20} /></button>
           <div className="story-secondary">
             {beat && <button className="text-action" onClick={skip}><SkipForward size={14} /> Skip transmission</button>}
             <button className="text-action" onClick={() => {

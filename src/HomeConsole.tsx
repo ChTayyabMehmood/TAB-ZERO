@@ -15,14 +15,17 @@ export function Home({ game, send, openTools }: { game: Game; send: (a: GameActi
     { panel: 'downloads', icon: Download, title: 'Downloads', sub: game.level < 3 ? 'Locked' : 'emergency_protocol.txt', state: game.level < 3 ? 'locked' : has('protocol') ? 'done' : 'open', note: game.level < 3 ? 'Sealed until Fragment B is restored' : has('protocol') ? 'Shutdown protocol open' : 'One retained file waits in cache' },
     { panel: 'journal', icon: NotebookText, title: 'Evidence journal', sub: `${game.discoveredClues.length} / 4 clues`, state: 'open', note: 'Every recovered clue, kept safe' },
   ]
+  const objective = game.level === 1
+    ? 'Recover Mara’s deleted history.'
+    : game.level === 2 ? 'Recover Mara’s encrypted identity.' : 'Combine your recovered fragments.'
   const mission = game.level === 1
-    ? (has('archive') ? 'Step 2: use the ↑ ↓ buttons to put the four records in time order (earliest first), then press Submit sequence.' : 'Step 1: open History, then press “Recover Deleted Records” to reveal the evidence.')
+    ? (has('archive') ? 'Use the ↑ ↓ buttons to put the four records in time order (earliest first), then press Submit sequence.' : 'Your first step: open History and press “Recover Deleted Records” to investigate the deleted records.')
     : game.level === 2
-      ? (!has('cookie') && !has('bookmark') ? 'Open Cookies to inspect the stored token, and Bookmarks to find Mara’s decoding note.'
-        : !has('bookmark') ? 'Now open Bookmarks and press “Open bookmark” to read Mara’s decoding rule.'
+      ? (!has('cookie') && !has('bookmark') ? 'Find the token in Cookies and investigate Bookmarks for decoding instructions.'
+        : !has('bookmark') ? 'Now open Bookmarks and press “Open bookmark” to read the decoding instructions.'
           : !has('cookie') ? 'Now open Cookies and press “developer_token” to inspect the stored token.'
-            : 'In Cookies, press Backward once to shift each letter back by one (digits stay), then press Submit token.')
-      : (has('protocol') ? 'In Downloads, press the numbered tiles in the order shown by Fragment A. When the address is full, press “Put in address bar”, then Go.' : 'Open Downloads and press “Open file” to read emergency_protocol.txt.')
+            : 'In Cookies, use Backward or Forward to apply the rule from Bookmarks, then press Submit token.')
+      : (has('protocol') ? 'In Downloads, press the numbered tiles in the order shown by Fragment A. When the address is full, press “Put in address bar”, then Go.' : 'Open Downloads and press “Open file” to investigate the emergency protocol.')
   const next = tools.find(t => t.state === 'open' || t.state === 'current')
 
   return (
@@ -35,18 +38,19 @@ export function Home({ game, send, openTools }: { game: Game; send: (a: GameActi
         </div>
         <div className="console-signal" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /></div>
       </header>
-      <button className="primary console-open-tools" onClick={openTools}><Terminal size={15} /> Investigate browser tools <ArrowRight size={16} /></button>
       <section className="console-mission" aria-label="Chapter objective">
         <div className="console-mission-copy">
-          <span className="mono console-kicker">CHAPTER 0{game.level} · OBJECTIVE</span>
+          <span className="mono console-kicker">MISSION 0{game.level} OF 03</span>
+          <h2>{objective}</h2>
           <p>{mission}</p>
         </div>
         {next && (
-          <button className="primary console-next" onClick={() => next.panel === 'journal' ? send({ type: 'open', panel: 'journal' }) : send({ type: 'open', panel: next.panel })}>
-            Open {next.title} <ArrowRight size={16} />
+          <button className="primary console-next big" onClick={() => next.panel === 'journal' ? send({ type: 'open', panel: 'journal' }) : send({ type: 'open', panel: next.panel })}>
+            {game.level === 1 && next.panel === 'history' ? 'OPEN HISTORY' : `OPEN ${next.title.toUpperCase()}`} <ArrowRight size={20} />
           </button>
         )}
       </section>
+      <button className="primary console-open-tools" onClick={openTools}><Terminal size={15} /> Investigate browser tools <ArrowRight size={16} /></button>
       <p className="console-howto"><b>How to play:</b> open a tool below, find the clue, solve the puzzle in it. Stuck? Use <b>Hint</b> or <b>Evidence journal</b> on the right.</p>
       <section className="console-tools" aria-label="Investigation tools">
         {tools.map(({ panel, icon: Icon, title, sub, state, note }) => {

@@ -396,3 +396,102 @@ body { background: var(--bg0); color: var(--txt); }
   .story-intro .story-secondary { margin-top: 4px; }
   .story-intro .story-actions .start { width: 100%; justify-content: center; }
 }
+
+/* ── Emergency readability pass ─────────────────────────────────────── */
+:root { --txt: #f1efe8; --dim: #c3cbd0; }
+body { font-size: 17px; }
+.desktop .story-mission .mission-heading p, .field-transmission span, .console-howto, .desktop .note p, .desktop .file-panel p,
+.puzzle-heading p, .desktop .page-title p, .tool-body em, .ledger-trace p, .ledger-trace li, .desktop .decoder-title h2,
+.story-controls li, .story-subtitle p, .story-mission h2, .console-mission p, .desktop .records-table tbody, .desktop .fragment b,
+.desktop .hint-content, .desktop .file-panel h2, .ending-line, .ending-dialogue, .ending-stats dt { font-size: 16.5px; line-height: 1.5; }
+.story-mission h2 { font-size: clamp(24px, 2.4vw, 32px); }
+.desktop .story-mission .mission-heading p { color: #e2e6e3; }
+.field-transmission span { color: #f4f1ea; }
+.desktop .note p, .desktop .file-panel p, .puzzle-heading p, .desktop .page-title p, .console-howto, .tool-body em, .ledger-trace p, .ledger-trace li { color: #d6dde0; }
+.desktop .page-title .eyebrow, .story-mission .mission-stage small, .object-tag, .page-meta, .desktop .inventory h2, .console-kicker, .ledger-frag > span, .ledger-trace > span, .desktop .clock-state { font-size: 11px; }
+.tool-body small { font-size: 12px; }
+.desktop .fragment small { font-size: 12.5px; color: #a9b6bc; }
+.desktop .zero-dialogue { font-size: 14px; }
+.zero-bar { min-height: 44px; }
+/* Reduce background interference behind text */
+.atmosphere .grain { opacity: .28; }
+.atmosphere .scanlines { opacity: .18; }
+.atmo-zero { opacity: .07 !important; }
+.atmosphere.emergency .atmo-zero { opacity: .12 !important; }
+.desktop .browser-page { background: #11161b; }
+.desktop.playing .story-mission { background: #151b21; }
+.desktop.playing .story-mission.chapter-2 { background: #17191b; }
+.desktop.playing .story-mission.chapter-3 { background: #1b1516; }
+.console-mission { background: #1d1516; }
+.console-howto { background: #151b21; color: #dbe1e3; }
+.tool-card { background: #182128; }
+.home-console::before { opacity: .05; }
+.story-stage { background: #11161b; }
+.signal-1 .story-stage { background: #17130f; }
+.signal-2 .story-stage { background: #160e0e; }
+.story-subtitle { background: #0c1014; }
+/* Bigger, clearer controls */
+.console-next.big, .console-mission .primary { min-height: 58px; padding: 12px 24px; font: 800 17px var(--display); letter-spacing: .08em; text-transform: uppercase; border-radius: 4px; background: #2b8a62; border: 1px solid #57c08a; color: #fff; box-shadow: 0 8px 24px #00000066, 0 0 0 3px #2b8a6233; }
+.console-next.big:hover, .console-mission .primary:hover { background: #34a173; }
+.console-mission h2 { font: 800 clamp(24px, 2.6vw, 34px)/1 var(--display); text-transform: uppercase; letter-spacing: .05em; color: #fff; margin: 2px 0 4px; }
+.console-mission { align-items: center; gap: 18px; padding: 14px 16px; border: 1px solid #7a3a33; border-left: 4px solid var(--vermilion); }
+.console-mission p { margin: 0; color: #f3ece8; }
+.console-kicker { color: #ffb3a6; font-size: 12px; }
+.console-open-tools { min-height: 42px; font-size: 14px; }
+.tool-card { min-height: 70px; padding: 12px 14px; border-color: #3a4a53; }
+.tool-card:hover:not([aria-disabled="true"]) { border-color: #8dbfa7; }
+.tool-icon { width: 44px; height: 44px; }
+.tool-body b { font-size: 17px; }
+.tool-body small { color: #e6bf8c; }
+.tool-card.locked .tool-body small { color: #9aa7ad; }
+.tool-body em { display: block !important; }
+.ledger-frag strong { font-size: 19px; }
+.ledger-frag small { display: block !important; font-size: 12.5px; color: #aab6bc; }
+.ledger-frag.on small { color: #c6ecd8; }
+.desktop.playing .text-action { font-size: 14.5px; min-height: 40px; }
+.desktop .primary { min-height: 46px; font-size: 15px; }
+.desktop.playing .order-actions .icon-button { width: 40px; height: 40px; }
+.desktop.playing .records-table :is(th, td) { padding: 9px 10px; }
+.desktop .records-table thead { font-size: 11px; }
+.desktop .trail-slot span { width: 28px; min-height: 28px; font-size: 14px; }
+.desktop .file-panel { padding: 18px; }
+.desktop .recover-btn { min-height: 48px; font-size: 16px; padding-inline: 18px; }
+.desktop .note { padding: 14px 16px; }
+.puzzle-heading h2, .key-assembler h2 { font-size: clamp(22px, 2.1vw, 28px); }
+.desktop.playing .decoder-title h2 { font-size: 20px; }
+.desktop .hint-content { font-size: 15px; }
+/* Opening */
+.start-mission { font: 500 15.5px/1.55 var(--font-sans); color: #eef0ec; background: #0c1014; border-left: 3px solid var(--amber); padding: 10px 14px; margin: 0 0 10px; max-width: 50ch; }
+.start-mission b { color: var(--amber); font: 700 12px var(--font-mono); letter-spacing: .12em; }
+.story-intro .primary.start { min-height: 58px; padding: 12px 26px; font: 800 19px var(--display); letter-spacing: .08em; text-transform: uppercase; width: 100%; justify-content: center; }
+.story-actions > p:not(.start-mission) { display: none; }
+.story-intro .story-controls li { font-size: 14.5px; }
+.story-intro .guide-title { font-size: 12px; }
+.story-timecode { font-size: 12px; }
+.story-subtitle p { font-size: clamp(15px, 1.45vw, 18px); color: #f3f1eb; }
+.story-subtitle strong { font-size: 12px; }
+.story-intro .story-secondary .text-action { font-size: 13.5px; min-height: 40px; }
+/* Keep countdown in HUD only: hide the big decorative 05:00 on the exit plate */
+.exit-plate b { display: none; }
+.exit-plate { border-left: 2px solid var(--discover); padding: 10px 14px; }
+.exit-plate span:first-child { font-size: 12px; }
+.exit-plate span:last-child { font-size: 11px; }
+/* Chapter hint line: bigger */
+.story-mission .mission-heading p b { color: #fff; }
+.desktop .page-meta { display: none; }
+@media (max-width: 720px) {
+  body { font-size: 16px; }
+  .story-intro .story-controls li { font-size: 13px; }
+  .story-intro .story-controls li:nth-child(n+3) { display: none; }
+  .story-intro .start-mission { font-size: 14px; padding: 8px 11px; margin-bottom: 8px; }
+  .story-intro .primary.start { min-height: 52px; font-size: 17px; }
+  .console-mission { flex-direction: column; align-items: stretch; padding: 12px; gap: 10px; }
+  .console-mission h2 { font-size: 24px; }
+  .console-mission .primary, .console-next.big { width: 100%; min-height: 56px; font-size: 16px; }
+  .console-howto, .desktop .story-mission .mission-heading p, .field-transmission span, .tool-body em, .desktop .note p, .desktop .file-panel p, .puzzle-heading p, .story-subtitle p { font-size: 15px; }
+  .story-mission h2 { font-size: 22px; }
+  .tool-card { min-height: 68px; }
+  .tool-body b { font-size: 15.5px; }
+  .desktop .story-mission { padding: 10px 12px; }
+  .desktop .primary { min-height: 48px; font-size: 15px; }
+}
