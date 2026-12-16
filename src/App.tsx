@@ -252,7 +252,7 @@ function Workspace({ game, send, muted, toggleMute, listen, playCue }: Workspace
             {!idle && <Mission key={game.level} game={game} />}
             {game.feedback && !inlineError && <div className={`feedback ${game.feedback.tone}`} role={game.feedback.tone === 'error' ? 'alert' : 'status'}>{game.feedback.text}</div>}
             <div hidden={game.activePanel !== 'home'} className={idle ? 'story-slot' : undefined}>
-              {idle ? <StoryIntro start={() => send({ type: 'start' })} listen={listen} playCue={playCue} /> : <Home openTools={() => setMenuOpen(true)} />}
+              {idle ? <StoryIntro start={() => send({ type: 'start' })} listen={listen} playCue={playCue} /> : <Home game={game} send={navigate} openTools={() => setMenuOpen(true)} />}
             </div>
             {!idle && <div hidden={game.activePanel !== 'history'}><HistoryPage game={game} send={submitPuzzle} openTools={() => setMenuOpen(true)} error={game.activePanel === 'history' ? inlineError : undefined} /></div>}
             {game.level >= 2 && <>

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import {
-  ArrowDown, ArrowDownToLine, ArrowRight, ArrowUp, Bookmark, ChevronRight, Cookie,
-  FileText, FolderClock, History, MoreVertical, ShieldCheck,
+  ArrowDown, ArrowDownToLine, ArrowRight, ArrowUp, Bookmark, Check, ChevronRight, Cookie,
+  FileText, FolderClock, History, ShieldCheck, Star,
 } from 'lucide-react'
 import { CipherWheel, KeyAssembler, ShiftControls } from './RecoveryTools'
 import { clues, encryptedToken, records, shiftToken } from './game/puzzles'
@@ -10,14 +10,7 @@ import type { Game, GameAction } from './game/reducer'
 
 type PageProps = { game: Game; send: (action: GameAction) => void }
 
-export function Home({ openTools }: { openTools: () => void }) {
-  return (
-    <article className="utility-page intercepted">
-      <PageTitle path="NEW TAB" title="Stay connected." description="ZERO blocked the disconnect. The developer left a route out inside this browser." />
-      <button className="primary" onClick={openTools}><MoreVertical size={18} /> Investigate browser tools <ArrowRight size={17} /></button>
-    </article>
-  )
-}
+export { Home } from './HomeConsole'
 
 function PageTitle({ path, title, description }: { path: string; title: string; description?: string }) {
   return (
@@ -59,9 +52,10 @@ export function HistoryPage({ game, send, openTools, error }: PageProps & { open
     <motion.article className="utility-page" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}>
       <PageTitle path="HISTORY" title="History" description={archive ? undefined : "Browsing records for the active session."} />
       {!archive
-        ? <section className="file-panel">
-            <div className="file-copy"><FolderClock /><div><h2>Browsing records were cleared</h2><p>A local archive contains four restorable entries.</p></div></div>
+        ? <section className="file-panel evidence-object">
+            <div className="file-copy"><span className="object-glyph"><FolderClock size={26} /></span><div><span className="mono object-tag">EVIDENCE 01 · LOCAL ARCHIVE</span><h2>Browsing records were cleared</h2><p>A local archive contains four restorable entries.</p></div></div>
             <button className="primary recover-btn" onClick={() => send({ type: 'discover', clue: 'archive' })}><FolderClock size={16} /> Recover Deleted Records <ArrowRight size={16} /></button>
+            <div className="file-preview" aria-hidden="true"><i /><i /><i /><i /></div>
           </section>
         : <>
             <blockquote className="note" ref={archiveNote} tabIndex={-1}><span className="eyebrow">DEVELOPER NOTE</span><p>{clues.archive.note}</p></blockquote>
@@ -114,6 +108,7 @@ export function CookiesPage({ game, send, openTools, error }: PageProps & { open
   return (
     <motion.article className="utility-page" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}>
       <PageTitle path="COOKIES" title="Cookies" description={found ? undefined : "Stored site data for zero://home."} />
+      <div className="page-meta mono" aria-hidden="true"><span><i className={found ? 'ok' : ''} /> {found ? '1 suspicious value isolated' : '4 stored values · 1 anomaly'}</span><span>{completed ? 'CHANNEL RESTORED' : 'STAGE 02 / 03'}</span></div>
       {found ? <p className="cookie-recovered"><Cookie size={15} /> <code>developer_token</code> <strong>{encryptedToken}</strong></p> : <table className="records-table cookie-table">
         <caption className="sr-only">Fictional cookies</caption>
         <thead><tr><th scope="col">Name</th><th scope="col">Value</th></tr></thead>
@@ -173,9 +168,10 @@ export function BookmarksPage({ game, send }: PageProps) {
   return (
     <motion.article className="utility-page" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}>
       <PageTitle path="BOOKMARKS" title="Bookmarks" description="Items saved to this browser profile." />
-      <section className="file-panel">
-        <div className="file-copy"><Bookmark /><div><h2>Developer recovery note</h2><p>Recovered from the hidden bookmarks folder.</p></div></div>
+      <section className="file-panel evidence-object">
+        <div className="file-copy"><span className="object-glyph amber"><Bookmark size={26} /></span><div><span className="mono object-tag">SAVED ITEM · HIDDEN FOLDER</span><h2>Developer recovery note</h2><p>Recovered from the hidden bookmarks folder.</p></div></div>
         {!found && <button className="primary recover-btn" onClick={() => send({ type: 'discover', clue: 'bookmark' })}><Bookmark size={16} /> Open bookmark <ArrowRight size={16} /></button>}
+        <button className="pin-icon" type="button" aria-label="Bookmark pinned" aria-pressed={found} onClick={() => { if (!found) send({ type: 'discover', clue: 'bookmark' }) }}><Star size={18} /></button>
       </section>
       {found && <blockquote className="note"><span className="eyebrow">RECOVERY NOTE</span><p>{clues.bookmark.note}</p></blockquote>}
       {found && game.discoveredClues.includes('cookie') && <button className="text-action" onClick={() => send({ type: 'open', panel: 'cookies' })}>Return to cookie inspector <ArrowRight size={16} /></button>}
@@ -190,9 +186,9 @@ export function DownloadsPage({ game, send, useAddress }: PageProps & { useAddre
   return (
     <motion.article className="utility-page" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}>
       <PageTitle path="DOWNLOADS" title="Downloads" description={found ? undefined : "Files retained in the local download cache."} />
-      {!found && <section className="file-panel">
-        <div className="file-copy"><FileText /><div><h2 className="mono">emergency_protocol.txt</h2><p>Plain text · Developer archive</p></div></div>
-        <button className="primary recover-btn" onClick={() => send({ type: 'discover', clue: 'protocol' })}><ArrowDownToLine size={16} /> Open file</button>
+      {!found && <section className="file-panel evidence-object">
+        <div className="file-copy"><span className="object-glyph red"><FileText size={26} /></span><div><span className="mono object-tag">RETAINED FILE · CACHE</span><h2 className="mono">emergency_protocol.txt</h2><p>Plain text · 1.2 KB · sealed</p></div></div>
+        <button className="primary recover-btn danger" onClick={() => send({ type: 'discover', clue: 'protocol' })}><ArrowDownToLine size={16} /> Open file</button>
       </section>}
       {found && <>
         <details className="note protocol" open><summary className="protocol-title" ref={protocolTitle}>emergency_protocol.txt</summary>

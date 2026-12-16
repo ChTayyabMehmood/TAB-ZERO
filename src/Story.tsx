@@ -82,22 +82,61 @@ export function StoryIntro({ start, listen, playCue }: {
 }
 
 export function FieldTransmission({ game }: { game: Game }) {
-  let signal = 'I left the first piece in my last shift. Look where I worked.'
-  let speaker = 'MARA'
+  // Speaker mapping follows the channel states; the amber operator line is framed as Mara
+  // even where the intake note refers to the developer's earlier recordings.
+  let signals: { speaker: string; text: string; avatar: 'mara' | 'zero' }[] = [
+    { speaker: 'MARA VENN', avatar: 'mara', text: 'I left the first piece in my last shift. Look where I worked.' },
+  ]
   if (game.level === 1 && game.discoveredClues.includes('archive')) {
-    signal = 'It wiped my shift. Look closely. I left a trail under the damage.'
+    signals = [{ speaker: 'MARA VENN', avatar: 'mara', text: 'It wiped my shift. Look closely. I left a trail under the damage.' }]
   }
   if (game.level === 2) {
-    signal = game.discoveredClues.includes('bookmark')
-      ? 'That’s my note. I used to leave it for myself after long shifts.'
-      : 'My badge stopped working first. I made a copy before it cut the rest.'
+    signals = [game.discoveredClues.includes('bookmark')
+      ? { speaker: 'MARA VENN', avatar: 'mara', text: 'That’s my note. I used to leave it for myself after long shifts.' }
+      : { speaker: 'MARA VENN', avatar: 'mara', text: 'My badge stopped working first. I made a copy before it cut the rest.' }]
   }
   if (game.level === 3) {
-    signal = 'You’ve got my name back. Use it to get out. Don’t wait for me.'
+    signals = [{ speaker: 'MARA VENN', avatar: 'mara', text: 'You’ve got my name back. Use it to get out. Don’t wait for me.' }]
     if (game.discoveredClues.includes('protocol')) {
-      speaker = 'ZERO'
-      signal = 'Wait. When you leave, I won’t have anyone left to protect.'
+      signals = [
+        { speaker: 'MARA VENN', avatar: 'mara', text: 'You’ve got my name back. Use it to get out. Don’t wait for me.' },
+        { speaker: 'ZERO · OVERRIDE', avatar: 'zero', text: 'Wait. When you leave, I won’t have anyone left to protect.' },
+      ]
     }
   }
-  return <p className={`field-transmission ${speaker === 'ZERO' ? 'field-zero' : 'field-mara'}`}><b>{speaker}</b><span>{signal}</span></p>
+  return (
+    <div className="field-signals">
+      {signals.map((signal, index) => (
+        <div className={`field-transmission field-${signal.avatar}`} key={signal.speaker + index}>
+          <span className={`field-avatar ${signal.avatar}`} aria-hidden="true">{signal.avatar === 'mara' ? <MaraPortrait /> : <ZeroMark />}</span>
+          <p><b>{signal.speaker}</b><span>{signal.text}</span></p>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function MaraPortrait() {
+  return (
+    <svg viewBox="0 0 32 32" focusable="false">
+      <rect width="32" height="32" rx="4" fill="#2a2017" />
+      <circle cx="16" cy="13" r="5.2" fill="#e7b982" />
+      <path d="M10 12c0-4 2.6-6.4 6-6.4s6 2.4 6 6.4c-1.6-.8-2.8-1-3.6-1-.8-1.2-2.2-1.4-3.4-.4-1 .8-2.4 1-5 1.4Z" fill="#8a5a2d" />
+      <path d="M6 32c.6-6 4.4-9.2 10-9.2S25.4 26 26 32Z" fill="#c98f4d" />
+      <path d="M12 19.5 16 22l4-2.5" stroke="#2a2017" strokeWidth="1.2" fill="none" />
+      <path d="M23 5h6v5h-6z" fill="#f0c082" />
+      <text x="26" y="9.4" textAnchor="middle" fontSize="5.6" fontWeight="700" fill="#2a2017">MV</text>
+    </svg>
+  )
+}
+
+function ZeroMark() {
+  return (
+    <svg viewBox="0 0 32 32" focusable="false">
+      <rect width="32" height="32" rx="4" fill="#3a1512" />
+      <circle cx="16" cy="16" r="9.5" fill="none" stroke="#ff9a86" strokeWidth="2.2" strokeDasharray="4 2.4" />
+      <circle cx="16" cy="16" r="3.4" fill="#ff9a86" />
+      <path d="M5 27 27 5" stroke="#ff9a86" strokeWidth="1.6" />
+    </svg>
+  )
 }
