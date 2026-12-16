@@ -8,6 +8,8 @@
 
 Choose **Start · Attempt to disconnect** to start one five-minute session. **Tools** opens the fictional browser’s investigation pages as you progress. The evidence journal keeps recovered clues, and the inventory keeps both fragments available. Submit with **Enter** or the visible buttons. Use the arrow buttons to reorder records, turn the decoder with **Backward** or **Forward**, and assemble the key by selecting numbered identity tiles. Press **Escape** to dismiss the browser menu, and use the speaker icon to mute.
 
+The opening transmission introduces Mara Venn, maintenance operator 017, and ZERO's override. Once the session starts, the browser becomes a dark investigation workspace: an interactive New Tab console lists every investigation tool (History, Cookies, Bookmarks, Downloads, Evidence journal) with live progress and one-tap access, Mara's messages carry her amber portrait while ZERO's override notices use a vermilion mark, and evidence objects, fragments and puzzle stages share one cinematic art direction across desktop and mobile. Victory opens onto the offline horizon; timeout remains inside ZERO's retained-session log.
+
 All browser data and addresses belong to the game. Reloading the actual page starts a new session.
 
 ## Run locally
@@ -34,10 +36,10 @@ PLAYWRIGHT_BASE_URL=https://your-deployment.vercel.app npm run test:e2e
 
 ## Implementation
 
-React, TypeScript and Vite deliver a static site. The reducer owns puzzle validation and checks the absolute deadline before processing gameplay actions. The current stage controls which tools and evidence the player can access. Lucide provides the UI icons, Motion animates the endings, and CSS handles the rest of the visual progression and reduced motion. Original assets include ZERO’s icon, the optical monitor illustration and the synthesized Web Audio cues. Typography uses local system fonts. The game runs without a backend, trackers or third-party assets.
+React, TypeScript and Vite deliver a static site. The reducer owns puzzle validation and checks the absolute deadline before processing gameplay actions. The current stage controls which tools and evidence the player can access. Lucide provides the UI icons, Motion animates the endings, and CSS handles the rest of the visual progression and reduced motion. Original assets include ZERO’s icon, the optical monitor illustration, Mara's operator badge portrait, the offline horizon artwork and the synthesized Web Audio cues. Typography uses local system fonts. The active workspace is styled by `src/story.css` and `src/workspace.css`; the investigation console lives in `src/HomeConsole.tsx`. The game runs without a backend, trackers or third-party assets.
 
 ## Deployment
 
 Vercel serves the Vite production build from `dist/`. For another static host, run `npm ci && npm run build` and publish the contents of `dist/`.
 
-See [release evidence](evidence/QA.md) for the mobile regression and verification details, [player experience verification](evidence/PLAYER-EXPERIENCE.md) for the puzzle interaction changes, and [the handover guide](HANDOVER.md) for component responsibilities and the game-state contract.
+See [release evidence](evidence/QA.md) for the mobile regression and verification details, [thriller direction](evidence/THRILLER-DIRECTION.md) for the cinematic scenes, [player experience verification](evidence/PLAYER-EXPERIENCE.md) for the puzzle interaction changes, and [the handover guide](HANDOVER.md) for component responsibilities and the game-state contract. Workspace screenshots: [console 1440](evidence/workspace-console-1440.png), [history](evidence/workspace-history-1440.png), [cookies](evidence/workspace-cookies-1440.png), [downloads](evidence/workspace-downloads-1440.png), [console mobile](evidence/workspace-console-390.png).

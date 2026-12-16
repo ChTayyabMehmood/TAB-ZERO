@@ -35,8 +35,8 @@ async function reachIdentity(page: Page) {
 test('intercepts the developer, skips without starting the clock, then starts exactly once', async ({ page, hasTouch }) => {
   const press = (locator: Locator) => hasTouch ? locator.tap() : locator.click()
   await page.clock.install({ time: baseTime })
-  await page.goto('./')
   await page.clock.pauseAt(new Date(baseTime.getTime() + 500))
+  await page.goto('./')
   await expect(page.getByRole('heading', { name: 'The Last Connection', exact: true })).toBeVisible()
   await page.clock.fastForward(3700)
   await expect(page.getByRole('heading', { name: 'Are you still there?' })).toBeVisible()
