@@ -39,17 +39,17 @@ const hintFollowup = {
 function missionText(game: Game) {
   const found = (clue: Game['discoveredClues'][number]) => game.discoveredClues.includes(clue)
   if (game.level === 1) return found('archive')
-    ? 'Reconstruct the browsing trail and submit the sequence to recover Fragment A.'
-    : 'Use Tools to look for what remains of the developer’s browsing trail.'
+    ? 'Use ↑ ↓ to sort the four records from earliest to latest, then press Submit sequence.'
+    : 'Open History, then press “Recover Deleted Records”.'
   if (game.level === 2) {
-    if (!found('cookie') && !found('bookmark')) return 'Find the stored identity and the developer’s instructions for decoding it.'
-    if (!found('bookmark')) return 'You found the stored identity. Look for the developer’s instructions.'
-    if (!found('cookie')) return 'You found the decoding rule. Look for the identity it was written for.'
-    return 'Apply the recovered rule with the decoder, then submit the candidate for Fragment B.'
+    if (!found('cookie') && !found('bookmark')) return 'Open Cookies to inspect the stored token, and Bookmarks to find Mara’s decoding note.'
+    if (!found('bookmark')) return 'Open Bookmarks and press “Open bookmark” to read the decoding rule.'
+    if (!found('cookie')) return 'Open Cookies and press “developer_token” to inspect the stored token.'
+    return 'In Cookies, press Backward once, then press Submit token.'
   }
   return found('protocol')
-    ? 'Use both fragments and the protocol to build an address. Submit it in the browser bar.'
-    : 'Look for the emergency protocol that explains how the two fragments fit together.'
+    ? 'In Downloads, press the numbered tiles in the order Fragment A gives, then “Put in address bar” and Go.'
+    : 'Open Downloads and press “Open file” to read the protocol.'
 }
 
 function Mission({ game }: { game: Game }) {
@@ -59,7 +59,7 @@ function Mission({ game }: { game: Game }) {
         <span className="mission-stage mono"><small>CHAPTER</small><b>0{game.level}</b></span>
         <div>
           <h2>{levels[game.level].title}</h2>
-          <p>{missionText(game)}</p>
+          <p><b>Mission:</b> {missionText(game)}</p>
         </div>
       </div>
       <FieldTransmission game={game} />
@@ -301,10 +301,10 @@ function Ending({ game, restart, muted, toggleMute }: {
       <motion.section className="ending-content" initial={{ y: 9 }} animate={{ y: 0 }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}>
         <div className="eyebrow ending-signal">{won ? <WifiOff size={17} /> : <LockKeyhole size={17} />} {won ? 'OUTSIDE THE NETWORK' : 'ZERO / FINAL STATUS'}</div>
         <h1 ref={heading} tabIndex={-1} className="ending-title">{won ? 'OFFLINE' : 'CONNECTED'}</h1>
-        <p className="ending-line">{won ? 'For the first time, silence feels like freedom.' : 'Disconnect denied. Endpoint still present.'}</p>
+        <p className="ending-line">{won ? 'For the first time, silence feels like freedom.' : 'Your connection is now permanent. You no longer need to worry about leaving.'}</p>
         <div className="ending-transcript">
           <p className="ending-dialogue"><b>ZERO</b> {game.dialogue}</p>
-          {won && <p className="ending-dialogue final-recording"><b>MARA · UNSENT MESSAGE</b> If it’s quiet now, it worked. You can close the window.</p>}
+          {won && <p className="ending-dialogue final-recording"><b>MARA · FINAL TRANSMISSION</b> You made it. Don’t look back.</p>}
         </div>
         {won ? report : <>
           <div className="ending-clock" role="timer" aria-label="Time remaining">00:00</div>

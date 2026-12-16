@@ -9,7 +9,7 @@
 }
 .story-timecode { display: flex; justify-content: space-between; gap: 12px; color: #b9c1c0; font-size: 11px; letter-spacing: .1em; border-bottom: 1px solid #69787873; padding-bottom: 11px; }
 .story-timecode i { display: inline-block; width: 6px; height: 6px; background: var(--signal-ink, #c4cdcc); margin-right: 5px; }
-.signal-layout { display: grid; grid-template-columns: minmax(120px, 290px) minmax(0, 1fr); gap: clamp(18px, 6vw, 91px); align-items: center; min-height: 0; margin: 24px 0; animation: signal-in .28s ease both; }
+.signal-layout { display: grid; grid-template-columns: minmax(120px, 290px) minmax(0, 1fr); gap: clamp(18px, 6vw, 91px); align-items: center; min-height: 0; margin: 24px 0; animation: signal-in .28s ease backwards; }
 @keyframes signal-in { from { opacity: .2; transform: translateY(3px); } to { opacity: 1; transform: none; } }
 .story-shot h1 { font: 800 clamp(25px, 4.2vw, 62px)/1.03 var(--display); text-transform: uppercase; letter-spacing: .015em; text-wrap: balance; }
 .story-subtitle { margin-top: 13px; max-width: 54ch; padding: 7px 11px; border-left: 2px solid var(--signal-ink, #a9b3b3); background: #0b0d0f; }

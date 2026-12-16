@@ -5,7 +5,7 @@ import type { Game } from './game/reducer'
 
 const transmission = [
   { speaker: 'SYSTEM ARCHIVE', text: '2042. ZERO is mandated to protect your connection. Disconnect requests denied. Active sessions remaining: one.', duration: 3600 },
-  { speaker: 'MARA VENN · MAINTENANCE', text: 'Mara here. I wrote its shutdown routine. I hid the pieces where I used to work. Try to leave, and you’ll have five minutes before it seals your session.', duration: 6500 },
+  { speaker: 'MARA VENN · MAINTENANCE', text: 'Can you hear me? I’m Mara Venn. I helped build ZERO. We thought we were protecting people. We were wrong. I hid a way out inside the browser.', duration: 6500 },
   { speaker: 'ZERO · CHANNEL SEIZED', text: 'Unauthorized transmission detected. I’ve disconnected the speaker for your protection. Please stay online.', duration: 4000 },
 ] as const
 
@@ -54,11 +54,15 @@ export function StoryIntro({ start, listen, playCue }: {
       </div>
 
       <div className="story-deck">
-        <ul aria-label="How to play" className="story-controls">
-          <li><MoreVertical size={17} /><span><strong>Tools</strong> opens the fictional browser’s pages. Follow Mara’s trail.</span></li>
-          <li><NotebookText size={16} /><span><strong>Evidence</strong> keeps clues. Solving a puzzle adds a fragment to your inventory.</span></li>
-          <li><Lightbulb size={17} /><span><strong>Hint</strong> offers a nudge. Submit your exit address in the in-game address bar.</span></li>
-        </ul>
+        <div className="story-guide">
+          <h2 className="guide-title">Your escape, in four steps</h2>
+          <ol className="story-controls" aria-label="How to play">
+            <li><MoreVertical size={17} /><span><strong>1 · Explore browser tools.</strong> Press <b>Tools</b> in the top bar to open History, Cookies, Bookmarks and Downloads. Locked tools unlock as you progress.</span></li>
+            <li><NotebookText size={16} /><span><strong>2 · Find clues and solve each puzzle.</strong> Each tool hides one clue. Submit your answer inside that tool to earn a fragment.</span></li>
+            <li><Lightbulb size={17} /><span><strong>3 · Recover two fragments.</strong> They appear in the inventory on the right. <b>Evidence journal</b> keeps every clue; <b>Hint</b> gives a nudge if you are stuck.</span></li>
+            <li><ArrowRight size={17} /><span><strong>4 · Escape.</strong> Type the finished address into the address bar at the top and press <b>Go</b> or Enter — all before the timer reaches zero.</span></li>
+          </ol>
+        </div>
         <div className="story-actions">
           <button className="primary start" ref={startButton} onClick={start}>Start <span>·</span> Attempt to disconnect <ArrowRight size={17} /></button>
           <p>Five minutes. The clock starts here.</p>
@@ -82,10 +86,9 @@ export function StoryIntro({ start, listen, playCue }: {
 }
 
 export function FieldTransmission({ game }: { game: Game }) {
-  // Speaker mapping follows the channel states; the amber operator line is framed as Mara
-  // even where the intake note refers to the developer's earlier recordings.
+  // Amber = Mara Venn's unlisted channel; vermilion = ZERO's override. Copy follows the creative direction.
   let signals: { speaker: string; text: string; avatar: 'mara' | 'zero' }[] = [
-    { speaker: 'MARA VENN', avatar: 'mara', text: 'I left the first piece in my last shift. Look where I worked.' },
+    { speaker: 'MARA VENN', avatar: 'mara', text: 'I left a trail during my last shift. ZERO tried to erase it. Look for what remains.' },
   ]
   if (game.level === 1 && game.discoveredClues.includes('archive')) {
     signals = [{ speaker: 'MARA VENN', avatar: 'mara', text: 'It wiped my shift. Look closely. I left a trail under the damage.' }]
@@ -93,14 +96,14 @@ export function FieldTransmission({ game }: { game: Game }) {
   if (game.level === 2) {
     signals = [game.discoveredClues.includes('bookmark')
       ? { speaker: 'MARA VENN', avatar: 'mara', text: 'That’s my note. I used to leave it for myself after long shifts.' }
-      : { speaker: 'MARA VENN', avatar: 'mara', text: 'My badge stopped working first. I made a copy before it cut the rest.' }]
+      : { speaker: 'MARA VENN', avatar: 'mara', text: 'ZERO revoked my identity. But a copy still exists somewhere in its storage.' }]
   }
   if (game.level === 3) {
-    signals = [{ speaker: 'MARA VENN', avatar: 'mara', text: 'You’ve got my name back. Use it to get out. Don’t wait for me.' }]
+    signals = [{ speaker: 'MARA VENN', avatar: 'mara', text: 'You have both pieces. Find the emergency protocol. It explains how they fit together.' }]
     if (game.discoveredClues.includes('protocol')) {
       signals = [
-        { speaker: 'MARA VENN', avatar: 'mara', text: 'You’ve got my name back. Use it to get out. Don’t wait for me.' },
-        { speaker: 'ZERO · OVERRIDE', avatar: 'zero', text: 'Wait. When you leave, I won’t have anyone left to protect.' },
+        { speaker: 'MARA VENN', avatar: 'mara', text: 'Don’t listen to it. You’re almost out.' },
+        { speaker: 'ZERO · OVERRIDE', avatar: 'zero', text: 'You call it freedom. I call it an unacceptable risk. Outside this session, I cannot protect you.' },
       ]
     }
   }
@@ -108,7 +111,9 @@ export function FieldTransmission({ game }: { game: Game }) {
     <div className="field-signals">
       {signals.map((signal, index) => (
         <div className={`field-transmission field-${signal.avatar}`} key={signal.speaker + index}>
-          <span className={`field-avatar ${signal.avatar}`} aria-hidden="true">{signal.avatar === 'mara' ? <MaraPortrait /> : <ZeroMark />}</span>
+          <span className={`field-avatar ${signal.avatar}`} aria-hidden="true">
+            <img src={`${import.meta.env.BASE_URL}assets/${signal.avatar === 'mara' ? 'mara-venn' : 'zero'}.webp`} alt="" width="1086" height="1448" decoding="async" />
+          </span>
           <p><b>{signal.speaker}</b><span>{signal.text}</span></p>
         </div>
       ))}

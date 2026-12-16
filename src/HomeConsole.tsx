@@ -16,13 +16,13 @@ export function Home({ game, send, openTools }: { game: Game; send: (a: GameActi
     { panel: 'journal', icon: NotebookText, title: 'Evidence journal', sub: `${game.discoveredClues.length} / 4 clues`, state: 'open', note: 'Every recovered clue, kept safe' },
   ]
   const mission = game.level === 1
-    ? (has('archive') ? 'Order the recovered records from earliest to latest, then submit the sequence.' : 'Open History and recover the deleted records.')
+    ? (has('archive') ? 'Step 2: use the ↑ ↓ buttons to put the four records in time order (earliest first), then press Submit sequence.' : 'Step 1: open History, then press “Recover Deleted Records” to reveal the evidence.')
     : game.level === 2
-      ? (!has('cookie') && !has('bookmark') ? 'Find the stored identity in Cookies and the rule in Bookmarks.'
-        : !has('bookmark') ? 'Find Mara’s decoding note in Bookmarks.'
-          : !has('cookie') ? 'Inspect developer_token inside Cookies.'
-            : 'Turn the cipher wheel until the rule fits, then submit the token.')
-      : (has('protocol') ? 'Assemble the key from both fragments, load it into the address bar and Go.' : 'Open Downloads and read emergency_protocol.txt.')
+      ? (!has('cookie') && !has('bookmark') ? 'Open Cookies to inspect the stored token, and Bookmarks to find Mara’s decoding note.'
+        : !has('bookmark') ? 'Now open Bookmarks and press “Open bookmark” to read Mara’s decoding rule.'
+          : !has('cookie') ? 'Now open Cookies and press “developer_token” to inspect the stored token.'
+            : 'In Cookies, press Backward once to shift each letter back by one (digits stay), then press Submit token.')
+      : (has('protocol') ? 'In Downloads, press the numbered tiles in the order shown by Fragment A. When the address is full, press “Put in address bar”, then Go.' : 'Open Downloads and press “Open file” to read emergency_protocol.txt.')
   const next = tools.find(t => t.state === 'open' || t.state === 'current')
 
   return (
@@ -47,6 +47,7 @@ export function Home({ game, send, openTools }: { game: Game; send: (a: GameActi
           </button>
         )}
       </section>
+      <p className="console-howto"><b>How to play:</b> open a tool below, find the clue, solve the puzzle in it. Stuck? Use <b>Hint</b> or <b>Evidence journal</b> on the right.</p>
       <section className="console-tools" aria-label="Investigation tools">
         {tools.map(({ panel, icon: Icon, title, sub, state, note }) => {
           const locked = state === 'locked'
