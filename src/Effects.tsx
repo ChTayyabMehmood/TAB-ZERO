@@ -27,6 +27,7 @@ export function ZeroBar({ game, idle }: { game: Game; idle: boolean }) {
   return (
     <div className={`zero-bar ${idle ? 'is-idle' : 'is-live'}`} role="status" aria-live="polite">
       <span className="zero-badge">
+        <img className="zero-thumb" src={`${import.meta.env.BASE_URL}assets/zero.webp`} alt="" width="1086" height="1448" decoding="async" />
         <span className="zero-wave" aria-hidden="true"><i /><i /><i /><i /><i /></span>
         <b>ZERO</b>
       </span>

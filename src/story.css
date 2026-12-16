@@ -206,3 +206,50 @@
   .signal-2 .story-shot { grid-column: 1; grid-row: 1; }
   .signal-2 .takeover-plate { grid-column: 2; grid-row: 1; }
 }
+
+/* Character artwork compositions */
+.signal-1 .signal-layout { grid-template-columns: minmax(150px, 300px) minmax(0, 1fr); gap: clamp(18px, 5vw, 64px); }
+.signal-1 .operator-plate { max-width: 300px; width: 100%; border: 1px solid #b08855; background: #120e0b; padding: 5px; transform: rotate(-1.4deg); box-shadow: 0 22px 50px #000000aa, 0 0 60px #d9aa7233; }
+.operator-plate .portrait-frame { position: relative; overflow: hidden; aspect-ratio: 3 / 4; border-radius: 2px; }
+.portrait-frame img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; display: block; }
+.portrait-frame::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, transparent 62%, #0d0a07cc 100%), repeating-linear-gradient(to bottom, #0000 0 3px, #00000022 3px 4px); }
+.portrait-scan { position: absolute; left: 0; right: 0; height: 14%; top: -14%; z-index: 2; background: linear-gradient(180deg, transparent, #f0c08244, transparent); animation: portrait-scan 5.5s linear infinite; pointer-events: none; }
+.portrait-scan.red { background: linear-gradient(180deg, transparent, #ff5a4a55, transparent); animation-duration: 2.2s; }
+@keyframes portrait-scan { to { top: 114%; } }
+.operator-plate figcaption { padding: 6px 4px 2px; letter-spacing: .06em; }
+.takeover-plate .portrait-frame { margin-bottom: 8px; border: 1px solid #7a2f27; box-shadow: 0 18px 44px #000000aa, 0 0 44px #d76d6133; }
+.takeover-plate .portrait-frame img { object-position: 50% 46%; filter: contrast(1.1) saturate(1.12); }
+.signal-2 .signal-layout { grid-template-columns: minmax(0, 1fr) minmax(150px, 270px); gap: clamp(16px, 4vw, 54px); }
+.signal-2 .takeover-plate { padding: 6px; background: #170c0c; border-left: 0; border: 1px solid #7a2f27; }
+.signal-2 .takeover-plate > span { padding-inline: 2px; }
+.signal-2 .takeover-plate > span:first-of-type { margin-top: 2px; }
+.signal-2 .takeover-plate b { display: none; }
+.signal-2 .takeover-plate { display: flex; flex-direction: column; gap: 5px; }
+.signal-2 .takeover-plate .blocked-line { margin-top: auto; }
+.portrait-frame.zero { aspect-ratio: 3 / 4; }
+.zero-thumb { width: 22px; height: 22px; object-fit: cover; object-position: 50% 45%; border-radius: 3px; border: 1px solid #a8403a; box-shadow: 0 0 10px #d76d6166; }
+.desktop.playing .zero-badge { gap: 6px; }
+/* Atmosphere uses ZERO artwork as a deep background presence */
+.atmo-zero { position: absolute; inset: 0; opacity: .16; mix-blend-mode: screen; transition: opacity 1s ease; }
+.atmo-zero img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 46%; filter: saturate(.95) contrast(1.1); }
+.atmosphere.trust .atmo-zero, .atmosphere.suspicion .atmo-zero { opacity: .12; }
+.atmosphere.resistance .atmo-zero { opacity: .2; }
+.atmosphere.emergency .atmo-zero { opacity: .32; }
+.atmosphere.permanent .atmo-zero { display: none; }
+/* Retained ending portrait */
+.retention-wrap { grid-column: 2; grid-row: 1; align-self: stretch; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 10px; min-height: 0; }
+.retention-wrap .retention-wall { grid-column: auto; grid-row: auto; align-self: auto; border-top: 1px solid #553839; }
+.retention-portrait { position: relative; margin: 0; overflow: hidden; border: 1px solid #5a302d; min-height: 0; }
+.retention-portrait img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 46%; display: block; filter: contrast(1.08) saturate(1.08); }
+.retention-portrait::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, #130e1000 50%, #130e10ee 100%), repeating-linear-gradient(to bottom, #0000 0 3px, #00000033 3px 4px); }
+.retention-portrait figcaption { position: absolute; left: 9px; bottom: 7px; z-index: 1; font: 700 9.5px var(--font-mono); letter-spacing: .12em; color: #ffb3a2; }
+@media (max-width: 720px) {
+  .signal-1 .signal-layout { grid-template-columns: minmax(92px, 34%) minmax(0, 1fr); }
+  .signal-2 .signal-layout { grid-template-columns: minmax(0, 1fr) minmax(92px, 34%); }
+  .operator-plate figcaption { font-size: 8px; }
+  .retention-wrap { grid-template-columns: 88px minmax(0, 1fr); grid-template-rows: auto; align-items: stretch; }
+  .retention-portrait { grid-column: 1; }
+  .retention-wrap .retention-wall { grid-column: 2; }
+  .retention-wrap .retention-wall > div:nth-child(n+6):not(.retention-cursor) { display: none; }
+  .desktop.playing .zero-thumb { width: 18px; height: 18px; }
+}

@@ -180,7 +180,7 @@ function Workspace({ game, send, muted, toggleMute, listen, playCue }: Workspace
       }}>
         <div className="chrome">
           <div className="tabstrip">
-            <div className="window-mark" aria-hidden="true"><ZeroGlyph warning={game.warning} /></div>
+            <div className="window-mark" aria-hidden="true"><img className="tab-zero-art" src={`${import.meta.env.BASE_URL}assets/zero.webp`} alt="" width="1086" height="1448" decoding="async" /></div>
             <div className="active-tab">
               <Globe2 size={15} aria-hidden="true" />
               <span>{panels[game.activePanel].label}</span>

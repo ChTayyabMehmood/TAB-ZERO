@@ -63,6 +63,7 @@ export function Atmosphere({ game, stage, won }: { game: Game; stage: string; wo
   if (won) return null
   return (
     <div className={`atmosphere ${stage}`} aria-hidden="true" data-energy={energy}>
+      <div className="atmo-zero"><img src={`${import.meta.env.BASE_URL}assets/zero.webp`} alt="" width="1086" height="1448" decoding="async" /></div>
       <canvas ref={canvas} className="grain" />
       <div className="scanlines" />
       {pressure > 0.5 && <div className="tear-lines" style={{ opacity: (pressure - 0.5) * 1.6 }} />}
