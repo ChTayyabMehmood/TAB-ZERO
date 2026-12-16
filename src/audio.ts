@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Cue, Game } from './game/reducer'
 
 const phrases: Record<Cue, number[]> = {
   start: [208, 277, 330], close: [187, 153], clue: [530, 670], wrong: [182, 140],
-  fragment: [390, 520, 780], won: [420, 315, 210], lost: [172, 129, 70],
+  fragment: [196, 294, 392, 494], won: [262, 330, 392, 523], lost: [172, 129, 70],
 }
 
 function createAudio() {
@@ -23,13 +23,34 @@ function createAudio() {
   return { context, output, ambient }
 }
 
+function playTones(audio: ReturnType<typeof createAudio>, frequencies: readonly number[], duration: number, spacing: number, gain: number) {
+  const { context, output } = audio
+  frequencies.forEach((frequency, index) => {
+    const oscillator = context.createOscillator()
+    const envelope = context.createGain()
+    const start = context.currentTime + index * spacing
+    oscillator.type = duration > 0.5 ? 'triangle' : 'sine'
+    oscillator.frequency.value = frequency
+    oscillator.connect(envelope).connect(output)
+    envelope.gain.setValueAtTime(0, start)
+    envelope.gain.linearRampToValueAtTime(gain, start + 0.025)
+    envelope.gain.exponentialRampToValueAtTime(0.001, start + duration)
+    oscillator.start(start)
+    oscillator.stop(start + duration + 0.01)
+  })
+}
+
 export function useSound(game: Game) {
   const audio = useRef<ReturnType<typeof createAudio> | null>(null)
   const [muted, setMuted] = useState(false)
 
   function activate() {
     try {
-      audio.current ??= createAudio()
+      if (!audio.current) {
+        audio.current = createAudio()
+        audio.current.output.gain.value = muted ? 0 : 0.65
+        audio.current.ambient.gain.value = 0.006
+      }
       if (audio.current.context.state === 'suspended') void audio.current.context.resume().catch(() => {})
     } catch {
       // Gameplay stays available on browsers without Web Audio.
@@ -47,19 +68,9 @@ export function useSound(game: Game) {
 
   useEffect(() => {
     if (!game.cue || !audio.current) return
-    const { context, output } = audio.current
-    for (const [index, frequency] of phrases[game.cue.name].entries()) {
-      const oscillator = context.createOscillator()
-      const envelope = context.createGain()
-      const start = context.currentTime + index * 0.105
-      oscillator.frequency.value = frequency
-      oscillator.connect(envelope).connect(output)
-      envelope.gain.setValueAtTime(0, start)
-      envelope.gain.linearRampToValueAtTime(0.09, start + 0.023)
-      envelope.gain.exponentialRampToValueAtTime(0.001, start + 0.24)
-      oscillator.start(start)
-      oscillator.stop(start + 0.25)
-    }
+    const name = game.cue.name
+    const resolution = name === 'won' || name === 'fragment'
+    playTones(audio.current, phrases[name], name === 'won' ? 2.3 : resolution ? 0.8 : 0.24, resolution ? 0.12 : 0.105, resolution ? 0.06 : 0.09)
   }, [game.cue])
 
   useEffect(() => () => { if (audio.current) void audio.current.context.close() }, [])
@@ -70,5 +81,15 @@ export function useSound(game: Game) {
     setMuted(false)
   }
 
-  return { muted, activate, toggleMute: () => setMuted(value => !value), resetAudio }
+  const playCue = useCallback((phase: number) => {
+    if (!audio.current) return
+    const carrier = [[110, 165], [242, 196, 147], [97, 83, 61]][phase]
+    if (carrier) playTones(audio.current, carrier, phase === 2 ? 0.35 : 0.7, 0.13, 0.055)
+  }, [])
+
+  return {
+    muted, activate, playCue, resetAudio,
+    toggleMute: () => { activate(); setMuted(value => !value) },
+    listen: () => { activate(); setMuted(false) },
+  }
 }

@@ -6,7 +6,7 @@
 
 [Open the public game](https://tab-zero-bulcathon-2026.vercel.app/)
 
-Choose **Start · Attempt to disconnect** to start one five-minute session. The **⋮** browser menu opens investigation tools as you progress. The evidence journal keeps recovered clues, and the inventory keeps both fragments available. Submit with **Enter** or the visible buttons. Use the arrow buttons to reorder records, **Escape** to dismiss the browser menu, and the speaker icon to mute.
+Choose **Start · Attempt to disconnect** to start one five-minute session. **Tools** opens the fictional browser’s investigation pages as you progress. The evidence journal keeps recovered clues, and the inventory keeps both fragments available. Submit with **Enter** or the visible buttons. Use the arrow buttons to reorder records, turn the decoder with **Backward** or **Forward**, and assemble the key by selecting numbered identity tiles. Press **Escape** to dismiss the browser menu, and use the speaker icon to mute.
 
 All browser data and addresses belong to the game. Reloading the actual page starts a new session.
 
@@ -40,4 +40,4 @@ React, TypeScript and Vite deliver a static site. The reducer owns puzzle valida
 
 Vercel serves the Vite production build from `dist/`. For another static host, run `npm ci && npm run build` and publish the contents of `dist/`.
 
-See [release evidence](evidence/QA.md) for the mobile regression and verification details, and [the handover guide](HANDOVER.md) for component responsibilities and the game-state contract.
+See [release evidence](evidence/QA.md) for the mobile regression and verification details, [player experience verification](evidence/PLAYER-EXPERIENCE.md) for the puzzle interaction changes, and [the handover guide](HANDOVER.md) for component responsibilities and the game-state contract.

@@ -1,52 +1,37 @@
 import { useEffect, useRef, useState } from 'react'
+import { motion } from 'motion/react'
 import {
   ArrowDown, ArrowDownToLine, ArrowRight, ArrowUp, Bookmark, ChevronRight, Cookie,
-  FileText, FolderClock, History, ScanLine, ShieldCheck,
+  FileText, FolderClock, History, MoreVertical, ShieldCheck,
 } from 'lucide-react'
+import { CipherWheel, KeyAssembler, ShiftControls } from './RecoveryTools'
 import { clues, encryptedToken, records, shiftToken } from './game/puzzles'
 import type { Game, GameAction } from './game/reducer'
 
 type PageProps = { game: Game; send: (action: GameAction) => void }
 
-export function Home({ game, send }: PageProps) {
-  const idle = game.status === 'idle'
+export function Home({ openTools }: { openTools: () => void }) {
   return (
-    <article className={`home-page ${idle ? 'welcome-page' : 'intercept-page'}`}>
-      <section className="home-copy">
-        <div className="publication"><span className="zero-logo" aria-hidden="true">Ø</span> ZERO BROWSER <span> / </span> 2042</div>
-        <p className="eyebrow"><i />{idle ? 'THE LAST CONNECTION' : 'SESSION INTERCEPTED'}</p>
-        <h1>{idle ? <>You’re safe<br />with <em>ZERO.</em></> : <>Stay <em>connected.</em></>}</h1>
-        <p className="intro-copy">{idle
-          ? 'You are the last active session. Once you attempt to disconnect, you have five minutes to follow the developer’s trail and find a way offline.'
-          : 'For your safety, you cannot leave. The browser is retaining this session until permanent synchronization is complete.'}</p>
-        {idle
-          ? <>
-              <button className="primary start" onClick={() => send({ type: 'start' })}>Start <span>·</span> Attempt to disconnect <ArrowRight size={18} /></button>
-              <p className="home-tip">Investigate through the browser menu <strong>⋮</strong>. When you find the exit, use the address bar.</p>
-            </>
-          : <p className="access-prompt"><ScanLine size={18} /> Investigate the browser menu. What was left behind?</p>}
-      </section>
-      <figure className="security-image" aria-hidden="true">
-        <div className="image-label"><i /> {idle ? 'SECURE CONNECTION' : 'SESSION UNDER OBSERVATION'}<span>LIVE</span></div>
-        <img src={`${import.meta.env.BASE_URL}security-iris.svg`} alt="" />
-        <div className="image-caption"><span>FIG. 01 <b> ZERØ OPTICAL SYSTEM</b></span><span>2042 / UTC</span></div>
-      </figure>
+    <article className="utility-page intercepted">
+      <PageTitle path="NEW TAB" title="Stay connected." description="ZERO blocked the disconnect. The developer left a route out inside this browser." />
+      <button className="primary" onClick={openTools}><MoreVertical size={18} /> Investigate browser tools <ArrowRight size={17} /></button>
     </article>
   )
 }
 
-function PageTitle({ path, title, description }: { path: string; title: string; description: string }) {
+function PageTitle({ path, title, description }: { path: string; title: string; description?: string }) {
   return (
     <header className="page-title">
       <span className="eyebrow">BROWSER DATA <ChevronRight size={12} /> {path}</span>
       <h1>{title}</h1>
-      <p>{description}</p>
+      {description && <p>{description}</p>}
     </header>
   )
 }
 
-export function HistoryPage({ game, send }: PageProps) {
+export function HistoryPage({ game, send, openTools, error }: PageProps & { openTools: () => void; error?: string }) {
   const [order, setOrder] = useState([...records])
+  const [movement, setMovement] = useState('')
   const archive = game.discoveredClues.includes('archive')
   const complete = game.fragmentA !== null
   const archiveNote = useRef<HTMLQuoteElement>(null)
@@ -61,52 +46,58 @@ export function HistoryPage({ game, send }: PageProps) {
   }, [complete])
 
   function move(index: number, offset: number) {
-    setOrder(current => {
-      const target = index + offset
-      if (target < 0 || target >= current.length) return current
-      const next = [...current]
-      next[index] = current[target]
-      next[target] = current[index]
-      return next
-    })
+    const target = index + offset
+    if (target < 0 || target >= order.length) return
+    const next = [...order]
+    next[index] = order[target]
+    next[target] = order[index]
+    setOrder(next)
+    setMovement(`${order[index].path} moved to slot ${target + 1} of ${order.length}.`)
   }
 
   return (
-    <article className="utility-page">
-      <PageTitle path="HISTORY" title="History" description="Browsing records for the active session." />
+    <motion.article className="utility-page" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}>
+      <PageTitle path="HISTORY" title="History" description={archive ? undefined : "Browsing records for the active session."} />
       {!archive
         ? <section className="file-panel">
             <div className="file-copy"><FolderClock /><div><h2>Browsing records were cleared</h2><p>A local archive contains four restorable entries.</p></div></div>
-            <button className="primary" onClick={() => send({ type: 'discover', clue: 'archive' })}>Recover Deleted Records <ArrowRight size={16} /></button>
+            <button className="primary recover-btn" onClick={() => send({ type: 'discover', clue: 'archive' })}><FolderClock size={16} /> Recover Deleted Records <ArrowRight size={16} /></button>
           </section>
         : <>
             <blockquote className="note" ref={archiveNote} tabIndex={-1}><span className="eyebrow">DEVELOPER NOTE</span><p>{clues.archive.note}</p></blockquote>
             <form onSubmit={event => { event.preventDefault(); send({ type: 'history', order: order.map(record => record.digit) }) }}>
+              <div className="puzzle-heading"><h2>Reconstruct the trail</h2><p>Use ↑ and ↓ to move each record. The sequence is read from top to bottom.</p></div>
+              <div className="sr-only" role="status">{movement}</div>
               <table className="records-table">
                 <caption className="sr-only">Recovered browsing records</caption>
-                <thead><tr><th scope="col">Time</th><th scope="col">Page</th><th scope="col">Digit</th>{!complete && <th scope="col">Order</th>}</tr></thead>
+                <thead><tr><th scope="col"><span className="sr-only">Slot</span></th><th scope="col">Time</th><th scope="col">Page</th><th scope="col">Digit</th>{!complete && <th scope="col">Order</th>}</tr></thead>
                 <tbody>{order.map((record, index) => (
-                  <tr key={record.path}><td className="mono">{record.time}</td><th scope="row">{record.path}</th><td className="mono digit">{record.digit}</td>
+                  <motion.tr key={record.path} layout="position" transition={{ type: 'spring', stiffness: 520, damping: 38 }}>
+                    <td className="trail-slot"><span>{index + 1}</span></td><td className="mono">{record.time}</td><th scope="row">{record.path}</th><td className="mono digit">{record.digit}</td>
                     {!complete && <td className="order-cell">
                       <div className="order-actions">
                         <button type="button" className="icon-button" aria-label={`Move ${record.path} up`} aria-disabled={index === 0} onClick={() => move(index, -1)}><ArrowUp size={16} /></button>
                         <button type="button" className="icon-button" aria-label={`Move ${record.path} down`} aria-disabled={index === order.length - 1} onClick={() => move(index, 1)}><ArrowDown size={16} /></button>
                       </div>
                     </td>}
-                  </tr>
+                  </motion.tr>
                 ))}</tbody>
               </table>
-              {!complete && <button className="primary submit" type="submit">Submit sequence <ArrowRight size={16} /></button>}
+              {!complete && <div className="puzzle-submit">
+                {error && <p className="feedback error inline-feedback" role="alert">{error}</p>}
+                <button className="primary submit" type="submit">Submit sequence <ArrowRight size={16} /></button>
+              </div>}
             </form>
-            {complete && <button ref={nextPage} className="text-action" onClick={() => send({ type: 'open', panel: 'cookies' })}>Open Cookies <ArrowRight size={16} /></button>}
+            {complete && <button ref={nextPage} className="text-action" onClick={openTools}>Continue investigation <ArrowRight size={16} /></button>}
           </>}
-    </article>
+    </motion.article>
   )
 }
 
-export function CookiesPage({ game, send }: PageProps) {
+export function CookiesPage({ game, send, openTools, error }: PageProps & { openTools: () => void; error?: string }) {
   const [shift, setShift] = useState(0)
   const [token, setToken] = useState('')
+  const [manualEntry, setManualEntry] = useState(false)
   const found = game.discoveredClues.includes('cookie')
   const completed = game.fragmentB !== null
   const preview = shiftToken(encryptedToken, shift)
@@ -121,82 +112,101 @@ export function CookiesPage({ game, send }: PageProps) {
     if (completed) nextPage.current?.focus({ preventScroll: true })
   }, [completed])
   return (
-    <article className="utility-page">
-      <PageTitle path="COOKIES" title="Cookies" description="Stored site data for zero://home." />
-      <table className="records-table cookie-table">
+    <motion.article className="utility-page" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}>
+      <PageTitle path="COOKIES" title="Cookies" description={found ? undefined : "Stored site data for zero://home."} />
+      {found ? <p className="cookie-recovered"><Cookie size={15} /> <code>developer_token</code> <strong>{encryptedToken}</strong></p> : <table className="records-table cookie-table">
         <caption className="sr-only">Fictional cookies</caption>
         <thead><tr><th scope="col">Name</th><th scope="col">Value</th></tr></thead>
         <tbody>
           <tr><th scope="row">theme</th><td>light</td></tr>
           <tr><th scope="row">session</th><td>locked</td></tr>
           <tr><th scope="row">analytics</th><td>active</td></tr>
-          <tr className="highlight-row"><th scope="row">{found ? 'developer_token' : <button className="text-action" onClick={() => send({ type: 'discover', clue: 'cookie' })}><Cookie size={16} /> developer_token</button>}</th>
-            <td>{found ? <strong>{encryptedToken}</strong> : 'Inspect cookie ↗'}</td>
+          <tr className="highlight-row"><th scope="row"><button className="text-action" onClick={() => send({ type: 'discover', clue: 'cookie' })}><Cookie size={16} /> developer_token</button></th>
+            <td>Inspect cookie ↗</td>
           </tr>
         </tbody>
-      </table>
+      </table>}
       {found && !completed && (
         <section className="decoder" aria-labelledby="decoder-title">
-          <div className="decoder-title"><h2 id="decoder-title" ref={decoderTitle} tabIndex={-1}>Identity decoder</h2><span className="eyebrow">LOCAL PREVIEW</span></div>
-          <div className="decoder-grid" aria-label={`Encrypted: ${encryptedToken}. Preview: ${preview}`}>
-            <span>Encrypted</span>{[...encryptedToken].map((char, index) => <code key={index}>{char}</code>)}
-            <span>Decoded</span>{[...preview].map((char, index) => <code className="decoded" key={index}>{char}</code>)}
-          </div>
-          <div className="shift-controls">
-            <span id="shift-label">Decoder shift</span>
-            <button type="button" className="icon-button" aria-label="Decrease decoder shift" onClick={() => setShift(value => value === -25 ? 0 : value - 1)}>−</button>
-            <output className="mono" aria-labelledby="shift-label">{shift}</output>
-            <button type="button" className="icon-button" aria-label="Increase decoder shift" onClick={() => setShift(value => value === 25 ? 0 : value + 1)}>+</button>
-            <button type="button" className="text-action reset-shift" onClick={() => setShift(0)}>Reset decoder</button>
-          </div>
-          <form className="token-form" onSubmit={event => { event.preventDefault(); send({ type: 'identity', token: token || preview }) }}>
-            <label htmlFor="identity-token">Identity token <span>Leave blank to submit the preview.</span></label>
-            <div className="input-row">
-              <input id="identity-token" value={token} onChange={event => setToken(event.target.value)} maxLength={4} autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder={preview} />
-              <button className="primary" type="submit">Submit token <ArrowRight size={16} /></button>
+          <div className="decoder-title"><h2 id="decoder-title" ref={decoderTitle} tabIndex={-1}>Identity decoder</h2></div>
+          {!game.discoveredClues.includes('bookmark') && <p className="cipher-clue">The token is scrambled. Look for a developer note that tells you how it was changed.</p>}
+          {game.discoveredClues.includes('bookmark') && <details className="rule-reference"><summary>Recovered rule</summary><p>{clues.bookmark.note}</p></details>}
+          <div className="cipher-layout">
+            <div className="wheel-display">
+              <CipherWheel encrypted={encryptedToken} shift={shift} />
+              <small>Outer ring · stored letters<br />Inner ring · candidate letters</small>
             </div>
-          </form>
+            <div className="cipher-controls">
+              <p className="puzzle-help">Use Backward or Forward to change the letters. The digits stay the same.</p>
+              <div className={`decoder-grid shift-${Math.abs(shift)}`} aria-hidden="true">
+                <span>Stored</span>{[...encryptedToken].map((char, index) => <code key={index}>{char}</code>)}
+                <span>Candidate</span>{[...preview].map((char, index) => <code className={`decoded ${char !== encryptedToken[index] ? 'moved' : ''}`} key={index}>{char}</code>)}
+              </div>
+              <span className="sr-only" role="status">Candidate token: {[...preview].join(' ')}</span>
+              <span className="sr-only" id="shift-label">Decoder shift</span>
+              <ShiftControls shift={shift} setShift={setShift} />
+              <form className="token-form" onSubmit={event => {
+                event.preventDefault()
+                send({ type: 'identity', token: manualEntry ? token : preview })
+              }}>
+                {error && <p className="feedback error inline-feedback" role="alert">{error}</p>}
+                {manualEntry && <label htmlFor="identity-token">Identity token</label>}
+                <div className="input-row">
+                  {manualEntry && <input id="identity-token" value={token} onChange={event => setToken(event.target.value)} maxLength={4} autoComplete="off" autoCapitalize="characters" spellCheck={false} required />}
+                  <button className="primary" type="submit">Submit token <ArrowRight size={16} /></button>
+                </div>
+                <button className="text-action manual-toggle" type="button" aria-expanded={manualEntry} onClick={() => setManualEntry(open => !open)}>
+                  {manualEntry ? 'Use wheel candidate' : 'Enter a token manually'}
+                </button>
+              </form>
+            </div>
+          </div>
         </section>
       )}
-      {completed && <button ref={nextPage} className="text-action" onClick={() => send({ type: 'open', panel: 'downloads' })}>Open Downloads <ArrowRight size={16} /></button>}
-    </article>
+      {completed && <button ref={nextPage} className="text-action" onClick={openTools}>Continue investigation <ArrowRight size={16} /></button>}
+    </motion.article>
   )
 }
 
 export function BookmarksPage({ game, send }: PageProps) {
   const found = game.discoveredClues.includes('bookmark')
   return (
-    <article className="utility-page">
+    <motion.article className="utility-page" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}>
       <PageTitle path="BOOKMARKS" title="Bookmarks" description="Items saved to this browser profile." />
       <section className="file-panel">
         <div className="file-copy"><Bookmark /><div><h2>Developer recovery note</h2><p>Recovered from the hidden bookmarks folder.</p></div></div>
-        {!found && <button className="primary" onClick={() => send({ type: 'discover', clue: 'bookmark' })}>Open bookmark <ArrowRight size={16} /></button>}
+        {!found && <button className="primary recover-btn" onClick={() => send({ type: 'discover', clue: 'bookmark' })}><Bookmark size={16} /> Open bookmark <ArrowRight size={16} /></button>}
       </section>
       {found && <blockquote className="note"><span className="eyebrow">RECOVERY NOTE</span><p>{clues.bookmark.note}</p></blockquote>}
-      {found && <button className="text-action" onClick={() => send({ type: 'open', panel: 'cookies' })}>Return to cookie inspector <ArrowRight size={16} /></button>}
-    </article>
+      {found && game.discoveredClues.includes('cookie') && <button className="text-action" onClick={() => send({ type: 'open', panel: 'cookies' })}>Return to cookie inspector <ArrowRight size={16} /></button>}
+    </motion.article>
   )
 }
 
-export function DownloadsPage({ game, send }: PageProps) {
+export function DownloadsPage({ game, send, useAddress }: PageProps & { useAddress: (address: string) => void }) {
   const found = game.discoveredClues.includes('protocol')
+  const protocolTitle = useRef<HTMLElement>(null)
+  useEffect(() => { if (found) protocolTitle.current?.focus({ preventScroll: true }) }, [found])
   return (
-    <article className="utility-page">
-      <PageTitle path="DOWNLOADS" title="Downloads" description="Files retained in the local download cache." />
-      <section className="file-panel">
+    <motion.article className="utility-page" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}>
+      <PageTitle path="DOWNLOADS" title="Downloads" description={found ? undefined : "Files retained in the local download cache."} />
+      {!found && <section className="file-panel">
         <div className="file-copy"><FileText /><div><h2 className="mono">emergency_protocol.txt</h2><p>Plain text · Developer archive</p></div></div>
-        {!found && <button className="primary" onClick={() => send({ type: 'discover', clue: 'protocol' })}><ArrowDownToLine size={16} /> Open file</button>}
-      </section>
-      {found && <section className="note protocol"><span className="eyebrow">EMERGENCY SHUTDOWN PROTOCOL</span>
-        <p>{clues.protocol.note}</p><p>{clues.protocol.example}</p><p>{clues.protocol.format}</p>
+        <button className="primary recover-btn" onClick={() => send({ type: 'discover', clue: 'protocol' })}><ArrowDownToLine size={16} /> Open file</button>
       </section>}
-    </article>
+      {found && <>
+        <details className="note protocol" open><summary className="protocol-title" ref={protocolTitle}>emergency_protocol.txt</summary>
+          <p>{clues.protocol.note}</p><p>{clues.protocol.example}</p><p>{clues.protocol.format}</p>
+        </details>
+        {game.fragmentA && game.fragmentB && <KeyAssembler order={game.fragmentA} identity={game.fragmentB} useAddress={useAddress} />}
+      </>}
+    </motion.article>
   )
 }
 
 export function JournalPage({ game }: { game: Game }) {
   return (
-    <article className="utility-page">
+    <motion.article className="utility-page" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}>
       <PageTitle path="JOURNAL" title="Evidence journal" description="Clues you’ve recovered during this session." />
       {!game.discoveredClues.length && <p className="empty-state"><History size={19} /> Recovered evidence will appear here.</p>}
       {game.discoveredClues.map(id => {
@@ -206,7 +216,7 @@ export function JournalPage({ game }: { game: Game }) {
           {id === 'archive' && <ul className="journal-records">{records.map(record => <li key={record.path}><time>{record.time}</time><span>{record.path}</span><strong>{record.digit}</strong></li>)}</ul>}
         </section>
       })}
-    </article>
+    </motion.article>
   )
 }
 
